@@ -1,0 +1,51 @@
+import { CHAIN_ID, REALM } from "./gno";
+
+type AdenaResponse = { status: "success" | "failure"; message?: string; type?: string; data?: any };
+
+declare global {
+  interface Window {
+    adena?: {
+      AddEstablish(name: string): Promise<AdenaResponse>;
+      GetAccount(): Promise<AdenaResponse>;
+      SwitchNetwork(chainId: string): Promise<AdenaResponse>;
+      DoContract(tx: object): Promise<AdenaResponse>;
+    };
+  }
+}
+
+const wallet = () => {
+  if (!window.adena) throw new Error("Adena wallet not found. Install it from adena.app and reload.");
+  return window.adena;
+};
+
+// connect returns the active address, switching Adena to Onyx if needed.
+export async function connect(): Promise<string> {
+  const a = wallet();
+  await a.AddEstablish("Strongroom");
+  let acc = await a.GetAccount();
+  if (acc.status !== "success") throw new Error(acc.message || "Could not read the Adena account");
+  if (acc.data?.chainId !== CHAIN_ID) {
+    const sw = await a.SwitchNetwork(CHAIN_ID);
+    if (sw.status !== "success") throw new Error(`Switch Adena to the ${CHAIN_ID} network and try again`);
+    acc = await a.GetAccount();
+  }
+  return acc.data.address as string;
+}
+
+async function broadcast(messages: object[], gasWanted: number): Promise<string> {
+  const res = await wallet().DoContract({ messages, gasFee: 1_000_000, gasWanted, memo: "" });
+  if (res.status !== "success") throw new Error(res.message || res.type || "Transaction failed");
+  return res.data?.hash ?? "";
+}
+
+// call runs a Strongroom realm function. Args are passed as strings, the
+// way the chain expects them for MsgCall.
+export const call = (caller: string, func: string, args: (string | number)[], pkg = REALM) =>
+  broadcast(
+    [{ type: "/vm.m_call", value: { caller, send: "", pkg_path: pkg, func, args: args.map(String) } }],
+    50_000_000,
+  );
+
+// deposit is a plain bank send to the safe's own address.
+export const deposit = (from: string, to: string, ugnot: number) =>
+  broadcast([{ type: "/bank.MsgSend", value: { from_address: from, to_address: to, amount: `${ugnot}ugnot` } }], 2_000_000);
