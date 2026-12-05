@@ -28,3 +28,46 @@ Most treasuries on Gno.land today sit behind one private key: a realm's admin, a
 | `set-threshold` / `set-delay` | Change the approvals needed or the timelock |
 | `set-allowance` | Amount per period that may skip the timelock |
 | `action` | Authorize one admin action in another realm, redeemed by that realm |
+
+## Govern your realm in one line
+
+Gno can't call an arbitrary function by name, so a safe can't "reach into" your realm. Instead, your realm asks the safe for permission. `strongroom.Consume` succeeds only if the proposal is approved, past its timelock, made out to **your realm's path** and to **this action**. It can be used once.
+
+```go
+import "gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom"
+
+// Before: if cur.Previous().Address() != admin { panic("unauthorized") }
+func SetFee(cur realm, proposalID uint64) {
+    arg := strongroom.Consume(cross(cur), councilSafeID, proposalID, "set-fee")
+    fee = mustParse(arg)
+}
+```
+
+The caller is checked with `cur.Previous().PkgPath()`, so another realm (or a user) can't spend an authorization meant for yours. [`r/taproom`](gno/r/taproom/taproom.gno) is a complete working example. Its ale price and daily special change only through a 2-of-2 safe.
+
+## Architecture
+
+```
+gno/
+├─ p/multisig/      gno.land/p/<ns>/strongroom/multisig   policy engine, no coins
+├─ r/strongroom/    gno.land/r/<ns>/strongroom            safes, funds, gnoweb pages, JSON reads
+└─ r/taproom/       gno.land/r/<ns>/taproom               demo realm governed by a safe
+web/                Next.js static site: reads from RPC, writes through Adena
+```
+
+- **`p/multisig`** holds the rules: owners, threshold, proposals, votes, timelock and allowance. It never touches coins, and time is passed in, so every rule is deterministic and unit-tested. Any realm can embed a `*multisig.Safe` directly if it wants a multisig of its own without depending on the Strongroom realm.
+- **`r/strongroom`** hosts many safes. Each safe's funds live at `chain.DerivePkgSubAddr(realm, "safe/<id>")`. Only `Execute`, after `p/multisig` approves, mints the matching sub-realm banker (`banker.NewBanker(RealmSendBanker, cur.Sub(...))`) to move them. Events are emitted for every state change, and `Render` serves `/`, `:safe/<id>` and `:owner/<address>` pages.
+- **`web/`** has no backend. Safe state comes from `vm/qeval` on `SafeJSON` / `SafesOf`. Every write is a `/vm.m_call` signed in Adena. Deposits are a plain `/bank.MsgSend`.
+
+## How it compares
+
+| | Single admin key | Adena multisig account | `commondao` | **Strongroom** |
+|---|---|---|---|---|
+| k-of-n approval | no | yes | yes (council vote) | yes |
+| Timelock with veto window | no | no | voting period | yes |
+| Fast path for small spends | n/a | no | no | rolling allowance |
+| Votes and history on-chain, visible in gnoweb | n/a | signatures collected off-chain | yes | yes |
+| Hand another realm's admin to it in one call | no | no | no | `Consume` |
+| Importable rules library | n/a | n/a | yes (`p/nt/commondao`) | yes (`p/.../multisig`) |
+
+Strongroom is narrower than `commondao` on purpose. It is a treasury and admin safe for a small group, not a DAO framework.
