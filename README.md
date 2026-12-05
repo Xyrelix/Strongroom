@@ -56,7 +56,7 @@ web/                Next.js static site: reads from RPC, writes through Adena
 ```
 
 - **`p/multisig`** holds the rules: owners, threshold, proposals, votes, timelock and allowance. It never touches coins, and time is passed in, so every rule is deterministic and unit-tested. Any realm can embed a `*multisig.Safe` directly if it wants a multisig of its own without depending on the Strongroom realm.
-- **`r/strongroom`** hosts many safes. Each safe's funds live at `chain.DerivePkgSubAddr(realm, "safe/<id>")`. Only `Execute`, after `p/multisig` approves, mints the matching sub-realm banker (`banker.NewBanker(RealmSendBanker, cur.Sub(...))`) to move them. Events are emitted for every state change, and `Render` serves `/`, `:safe/<id>` and `:owner/<address>` pages.
+- **`r/strongroom`** hosts many safes. Each safe's funds live at `chain.DerivePkgSubAddr(realm, "safe/<id>")`. Only `Execute`, after `p/multisig` approves, mints the matching sub-realm banker (`banker.NewBanker(banker.BankerTypeRealmSend, cur.Sub(...))`) to move them. Events are emitted for every state change, and `Render` serves `/`, `:safe/<id>` and `:owner/<address>` pages.
 - **`web/`** has no backend. Safe state comes from `vm/qeval` on `SafeJSON` / `SafesOf`. Every write is a `/vm.m_call` signed in Adena. Deposits are a plain `/bank.MsgSend`.
 
 ## How it compares
@@ -67,7 +67,7 @@ web/                Next.js static site: reads from RPC, writes through Adena
 | Timelock with veto window | no | no | voting period | yes |
 | Fast path for small spends | n/a | no | no | rolling allowance |
 | Votes and history on-chain, visible in gnoweb | n/a | signatures collected off-chain | yes | yes |
-| Hand another realm's admin to it in one call | no | no | no | `Consume` |
+| Hand another realm's admin to it in one call | no | no | needs a custom proposal type | `Consume` |
 | Importable rules library | n/a | n/a | yes (`p/nt/commondao`) | yes (`p/.../multisig`) |
 
 Strongroom is narrower than `commondao` on purpose. It is a treasury and admin safe for a small group, not a DAO framework.
