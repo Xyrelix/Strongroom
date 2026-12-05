@@ -1,4 +1,4 @@
-import { CHAIN_ID, REALM } from "./gno";
+import { CHAIN_ID, REALM, RPC } from "./gno";
 
 type AdenaResponse = { status: "success" | "failure"; message?: string; type?: string; data?: any };
 
@@ -8,6 +8,7 @@ declare global {
       AddEstablish(name: string): Promise<AdenaResponse>;
       GetAccount(): Promise<AdenaResponse>;
       SwitchNetwork(chainId: string): Promise<AdenaResponse>;
+      AddNetwork(n: { chainId: string; chainName: string; rpcUrl: string }): Promise<AdenaResponse>;
       DoContract(tx: object): Promise<AdenaResponse>;
     };
   }
@@ -25,7 +26,12 @@ export async function connect(): Promise<string> {
   let acc = await a.GetAccount();
   if (acc.status !== "success") throw new Error(acc.message || "Could not read the Adena account");
   if (acc.data?.chainId !== CHAIN_ID) {
-    const sw = await a.SwitchNetwork(CHAIN_ID);
+    let sw = await a.SwitchNetwork(CHAIN_ID);
+    if (sw.status !== "success") {
+      // Older Adena builds may not know Onyx yet: add it, then switch.
+      await a.AddNetwork({ chainId: CHAIN_ID, chainName: "Gno.land Onyx", rpcUrl: RPC });
+      sw = await a.SwitchNetwork(CHAIN_ID);
+    }
     if (sw.status !== "success") throw new Error(`Switch Adena to the ${CHAIN_ID} network and try again`);
     acc = await a.GetAccount();
   }
