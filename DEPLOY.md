@@ -30,3 +30,17 @@ Safe address `g1gatmd86krzj4h4fylkly0zlcmhl9tm2mgpxgp7`. [View on gnoweb](https:
 | `Approve` by owner 2 | 2/2 | `jRnfHwwKZCPnTKO9qliVsBj4gEAJQ3vfCPRmez4P+Is=` |
 | `taproom.SetPrice(2)` after 65s | price is now 7 GNOT | `GkT1nTzs/GpeB/utLRH5q44Oy9D+h+ILh4rwRVAPvSE=` |
 | `taproom.SetPrice(2)` again | rejected: `multisig: proposal is not pending` | (failed) |
+
+## Live test through the web app with Adena (2026-12-05)
+
+The web app ran locally (`npm run dev`) with the Adena extension on Onyx. Owner A used Adena (`g1uxecje4pt7mxrk5u9jw0xazyhyfw2lg4dv8w28`), and owner B used gnokey (`owner2`).
+
+| Step | Signed with | Verified on chain |
+|---|---|---|
+| Create safe #2 "Adena test", 2-of-2, 60s timelock | Adena (`/vm.m_call`) | `SafeJSON(2)` shows both owners, threshold 2, delay 60 |
+| Deposit 2 GNOT to `g1vduqkkeduk0huj54qzf3zmhrykpmmxvf78hlcu` | Adena (`/bank.MsgSend`) | balance 2 GNOT |
+| Propose 0.5 GNOT to owner B, memo "first payout" | Adena | proposal 1, 1/2 approvals |
+| Approve | gnokey, tx `PfbJ90a3+JrD6KUb2j2dNXenYI4uF2cMbMdIdOnrhVE=` | 2/2, "unlocks in 56s" |
+| Execute after the countdown reached "ready" | Adena | balance 1.5 GNOT, proposal 1 `executed` |
+
+[Safe #2 on gnoweb](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom:safe/2)

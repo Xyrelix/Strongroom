@@ -107,7 +107,7 @@ The script ships only non-test files and sets `-max-deposit` high enough for the
 | Web app (create, deposit, propose, vote, execute, govern) | done, builds clean |
 | Onyx deployment | **live**, see [DEPLOY.md](DEPLOY.md) |
 | Live end-to-end on Onyx (gnokey): deposit, timelock, transfer, taproom governance | done, tx hashes in [DEPLOY.md](DEPLOY.md) |
-| Live end-to-end through the web app with Adena | pending |
+| Live end-to-end through the web app with Adena | done, see [DEPLOY.md](DEPLOY.md) |
 
 ### Notes from building on Gno v1.8
 
