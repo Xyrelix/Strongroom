@@ -2,7 +2,7 @@
 
 **Multisig treasuries for Gno.land.** A Strongroom safe is a shared vault with its own chain address. Its funds move only when *k of n* owners approve **and** a timelock has passed. Small, routine spends can use a rolling allowance instead of waiting. A safe can also hold the admin powers of *another realm*, so a project's settings change only by multisig vote.
 
-Built for the Gnome Tavern Hackathon (Gno.land, DoraHacks).
+Built for the Gnome Tavern Hackathon (Gno.land, DoraHacks). **Live on the Onyx testnet:** [strongroom](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom) · [taproom demo](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/taproom)
 
 ## Why
 
@@ -105,8 +105,9 @@ The script ships only non-test files and sets `-max-deposit` high enough for the
 |---|---|
 | Policy library, treasury realm, taproom demo | done, 16 tests passing |
 | Web app (create, deposit, propose, vote, execute, govern) | done, builds clean |
-| Onyx deployment | pending |
-| Live Adena end-to-end run | pending |
+| Onyx deployment | **live**, see [DEPLOY.md](DEPLOY.md) |
+| Live end-to-end on Onyx (gnokey): deposit, timelock, transfer, taproom governance | done, tx hashes in [DEPLOY.md](DEPLOY.md) |
+| Live end-to-end through the web app with Adena | pending |
 
 ### Notes from building on Gno v1.8
 
