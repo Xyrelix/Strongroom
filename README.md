@@ -71,3 +71,45 @@ web/                Next.js static site: reads from RPC, writes through Adena
 | Importable rules library | n/a | n/a | yes (`p/nt/commondao`) | yes (`p/.../multisig`) |
 
 Strongroom is narrower than `commondao` on purpose. It is a treasury and admin safe for a small group, not a DAO framework.
+
+## Run it
+
+**Gno packages** (needs `gno` v1.8.x and `GNOROOT` pointing at a gno checkout):
+
+```sh
+cd gno
+gno test ./...    # p/multisig: 10 tests, r/strongroom: 5, r/taproom: 1
+gno lint ./...
+```
+
+**Web app:**
+
+```sh
+cd web
+npm install
+npm run dev       # http://localhost:3000, needs the Adena extension on the Onyx network
+npm run build     # static export to web/out
+```
+
+**Deploy to Onyx** (`onyx-1`): fund the deployer key from the [faucet](https://faucet.gno.land), then:
+
+```sh
+GNOKEY_PASSWORD=... scripts/deploy.sh             # p/multisig, r/strongroom, r/taproom in order
+```
+
+The script ships only non-test files and sets `-max-deposit` high enough for the storage deposit. After deploying `r/taproom`, its deployer calls `Bind(<safeID>)` once to hand it to a safe.
+
+## Status
+
+| | |
+|---|---|
+| Policy library, treasury realm, taproom demo | done, 16 tests passing |
+| Web app (create, deposit, propose, vote, execute, govern) | done, builds clean |
+| Onyx deployment | pending |
+| Live Adena end-to-end run | pending |
+
+### Notes from building on Gno v1.8
+
+- Indexing a slice with a named integer type (`names[k]` where `type Kind int`) crashed the VM during preprocessing. We index with `int(k)`.
+- `testing.SetRealm` applies to the calling frame only, so it can't be wrapped in a helper. It also has to be set again after `testing.SkipHeights` and after each crossing call.
+- `gno` on native Windows needed two small path fixes in the toolchain to resolve packages and report type errors.
