@@ -15,13 +15,19 @@ declare global {
 }
 
 const wallet = () => {
-  if (!window.adena) throw new Error("Adena wallet not found. Install it from adena.app and reload.");
+  if (!window.adena) throw new Error("Adena wallet not found. Install it from adena.app, unlock it and reload.");
   return window.adena;
 };
 
+// The extension can inject window.adena after the page loads; wait up to 3s.
+async function waitForWallet() {
+  for (let i = 0; i < 30 && !window.adena; i++) await new Promise((r) => setTimeout(r, 100));
+  return wallet();
+}
+
 // connect returns the active address, switching Adena to Onyx if needed.
 export async function connect(): Promise<string> {
-  const a = wallet();
+  const a = await waitForWallet();
   await a.AddEstablish("Strongroom");
   let acc = await a.GetAccount();
   if (acc.status !== "success") throw new Error(acc.message || "Could not read the Adena account");
