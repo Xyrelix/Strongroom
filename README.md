@@ -2,7 +2,7 @@
 
 **Multisig treasuries for Gno.land.** A Strongroom safe is a shared vault with its own chain address. Its funds move only when *k of n* owners approve **and** a timelock has passed. Small, routine spends can use a rolling allowance instead of waiting. A safe can also hold the admin powers of *another realm*, so a project's settings change only by multisig vote.
 
-Built for the Gnome Tavern Hackathon (Gno.land, DoraHacks). **Live on the Onyx testnet:** [strongroom](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom) · [taproom demo](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/taproom)
+Built for the Gnome Tavern Hackathon (Gno.land, DoraHacks). **App:** https://strongroom-three.vercel.app · **Live on the Onyx testnet:** [strongroom](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom) · [taproom demo](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/taproom)
 
 ## Why
 
