@@ -113,3 +113,7 @@ The script ships only non-test files and sets `-max-deposit` high enough for the
 - Indexing a slice with a named integer type (`names[k]` where `type Kind int`) crashed the VM during preprocessing. We index with `int(k)`.
 - `testing.SetRealm` applies to the calling frame only, so it can't be wrapped in a helper. `testing.SkipHeights` also resets it, so our tests set the caller again before every call.
 - `gno` on native Windows needed two small path fixes in the toolchain to resolve packages and report type errors.
+
+## License
+
+[MIT](LICENSE)
