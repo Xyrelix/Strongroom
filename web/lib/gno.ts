@@ -56,18 +56,40 @@ async function abci(path: string, data: string): Promise<string> {
   return new TextDecoder().decode(Uint8Array.from(atob(r.Data ?? ""), (c) => c.charCodeAt(0)));
 }
 
-// qeval returns e.g. `("{\"id\":1}" string)`; unwrap the Go-quoted string.
-export async function evalString(expr: string): Promise<string> {
-  const out = await abci("vm/qeval", `${REALM}.${expr}`);
+// qeval returns a typed literal, e.g. `("{\"id\":1}" string)` or `(7 int64)`.
+const qeval = (expr: string, pkg = REALM) => abci("vm/qeval", `${pkg}.${expr}`);
+
+const unquote = (out: string) => {
   const m = out.match(/^\("([\s\S]*)" string\)\s*$/);
   if (!m) throw new Error(out);
-  return JSON.parse(`"${m[1]}"`);
-}
+  return JSON.parse(`"${m[1]}"`) as string;
+};
+const unnumber = (out: string) => Number(out.match(/^\((\d+) /)?.[1] ?? NaN);
+
+export const evalString = async (expr: string) => unquote(await qeval(expr));
 
 export const getSafe = async (id: number) => JSON.parse(await evalString(`SafeJSON(${id}, 50)`)) as Safe;
 
 export const safesOf = async (addr: string) =>
   JSON.parse(await evalString(`SafesOf("${addr}")`)) as { id: number; name: string; balance: number }[];
+
+// listSafes reads every safe (newest first) so visitors can browse without a wallet.
+export async function listSafes(): Promise<Safe[]> {
+  const n = unnumber(await qeval("SafeCount()"));
+  const ids = Array.from({ length: Math.min(n, 30) }, (_, i) => n - i);
+  return Promise.all(ids.map((id) => evalString(`SafeJSON(${id}, 3)`).then((j) => JSON.parse(j) as Safe)));
+}
+
+export type Taproom = { price: number; special: string; safeId: number };
+
+export async function getTaproom(): Promise<Taproom> {
+  const [price, special, safeId] = await Promise.all([
+    qeval("price", TAPROOM).then(unnumber),
+    qeval("special", TAPROOM).then(unquote),
+    qeval("safeID", TAPROOM).then(unnumber),
+  ]);
+  return { price, special, safeId };
+}
 
 export async function walletBalance(addr: string): Promise<number> {
   const out = await abci(`bank/balances/${addr}`, "");
@@ -86,6 +108,11 @@ export function duration(sec: number): string {
   if (sec <= 0) return "none";
   const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
   return [d && `${d}d`, h && `${h}h`, m && `${m}m`, !d && !h && s && `${s}s`].filter(Boolean).join(" ");
+}
+
+export function ago(unix: number, now = Date.now() / 1000): string {
+  const d = Math.max(0, Math.floor(now - unix));
+  return d < 60 ? "just now" : `${duration(d - (d % 60)).split(" ")[0]} ago`;
 }
 
 export const short = (a: string) => (a.length > 14 ? `${a.slice(0, 8)}…${a.slice(-5)}` : a);
