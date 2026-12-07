@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { call, connect, deposit } from "../lib/adena";
 import {
-  GNOWEB, REALM, TAPROOM, duration, getSafe, gnot, isAddress, safesOf, short, toUgnot,
-  type Proposal, type Safe,
+  GNOWEB, REALM, TAPROOM, ago, duration, getSafe, getTaproom, gnot, isAddress, listSafes, safesOf, short, toUgnot,
+  type Proposal, type Safe, type Taproom,
 } from "../lib/gno";
 
 type Toast = { text: string; err?: boolean } | null;
@@ -175,6 +175,8 @@ function Home({ addr, busy, run, onConnect }: Ctx) {
         </section>
       </div>
 
+      <LiveOnOnyx />
+
       <section className="card" style={{ marginTop: 16 }}>
         <h2>How it works</h2>
         <ol className="how">
@@ -187,6 +189,59 @@ function Home({ addr, busy, run, onConnect }: Ctx) {
         </ol>
       </section>
     </>
+  );
+}
+
+// LiveOnOnyx lets visitors browse real safes and the governed taproom
+// without a wallet: everything here is read straight from the chain.
+function LiveOnOnyx() {
+  const [safes, setSafes] = useState<Safe[] | null>(null);
+  const [tap, setTap] = useState<Taproom | null>(null);
+  useEffect(() => {
+    listSafes().then(setSafes).catch(() => setSafes([]));
+    getTaproom().then(setTap).catch(() => setTap(null));
+  }, []);
+
+  return (
+    <section style={{ marginTop: 28 }}>
+      <div className="spread" style={{ marginBottom: 12 }}>
+        <h2 style={{ margin: 0 }}>Live on Onyx</h2>
+        <span className="muted small">read from the chain, no wallet needed</span>
+      </div>
+      <div className="grid cols-3">
+        {tap && (
+          <a className="card link feature" href={`${GNOWEB}/${TAPROOM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">
+            <div className="kind">Governed realm</div>
+            <b style={{ fontSize: 17 }}>The Taproom</b>
+            <div className="muted small" style={{ margin: "6px 0 10px" }}>
+              Its prices change only when safe #{tap.safeId} approves. No single key can edit it.
+            </div>
+            <div className="row small">
+              <span className="chip">Ale {tap.price} GNOT</span>
+              <span className="chip">{tap.special}</span>
+            </div>
+          </a>
+        )}
+        {safes === null && <div className="card empty">Loading safes…</div>}
+        {safes?.map((s) => {
+          const last = s.proposals[0];
+          return (
+            <a key={s.id} className="card link" href={`#/safe/${s.id}`}>
+              <div className="spread">
+                <span className="muted small">Safe #{s.id}</span>
+                {tap?.safeId === s.id && <span className="chip brass">governs Taproom</span>}
+              </div>
+              <b style={{ fontSize: 17 }}>{s.name}</b>
+              <div className="num" style={{ fontSize: 22, fontWeight: 700, margin: "4px 0" }}>{gnot(s.balance)}</div>
+              <div className="muted small">
+                {s.threshold} of {s.owners.length} · timelock {duration(s.delay)}
+                {last && ` · last activity ${ago(last.done || last.created, s.now)}`}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
