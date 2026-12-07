@@ -215,6 +215,7 @@ button.danger { background: transparent; color: var(--red); border-color: rgba(2
 
 .code {
   font: 13px/1.75 var(--font-mono), monospace; margin: 0; padding: 22px 24px; overflow-x: auto;
+  font-variant-ligatures: none;
   background: #0b0a09; border: 1px solid var(--line); border-radius: 14px; color: #d8cfc2;
 }
 .code .k { color: #e2b25a; } .code .s { color: #8fd18a; } .code .c { color: #6d655b; } .code .f { color: #f6d28f; }
@@ -235,3 +236,9 @@ button.danger { background: transparent; color: var(--red); border-color: rgba(2
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- 404 ---------- */
+.lost { min-height: calc(100vh - 160px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; }
+.lost-mark { color: var(--faint); opacity: .7; filter: drop-shadow(0 0 30px rgba(226, 178, 90, .15)); }
+.lost-code { font: 800 clamp(96px, 18vw, 200px)/.9 var(--font-display); letter-spacing: -.05em; margin: 18px 0 6px; }
+.lost-title { font-size: clamp(28px, 4vw, 44px); font-weight: 750; margin: 0 0 12px; }
