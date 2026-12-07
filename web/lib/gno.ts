@@ -5,7 +5,8 @@ export const RPC = "https://rpc.onyx.testnets.gno.land:443";
 export const GNOWEB = "https://onyx.testnets.gno.land";
 export const NS = "g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew";
 export const REALM = `gno.land/r/${NS}/strongroom`;
-export const TAPROOM = `gno.land/r/${NS}/taproom`;
+// v2 is the same taproom source, bound to the showcase safe (#3); v1 stays bound to safe #1.
+export const TAPROOM = `gno.land/r/${NS}/taproom/v2`;
 
 export type Proposal = {
   id: number;
