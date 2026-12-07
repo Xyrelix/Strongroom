@@ -107,3 +107,8 @@ button.danger { background: transparent; color: var(--red); border-color: #5a2f2
 .empty { color: var(--muted); padding: 24px 0; text-align: center; }
 .how li { margin-bottom: 6px; color: var(--muted); }
 .how b { color: var(--text); }
+
+.chip.net { display: inline-flex; align-items: center; gap: 6px; }
+.chip.net::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+@media (max-width: 480px) { .chip.net { display: none; } }
+.foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }

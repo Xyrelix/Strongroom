@@ -55,11 +55,14 @@ export default function App() {
         <a className="brand" href="#/">
           <VaultIcon /> Strongroom
         </a>
-        {addr ? (
-          <span className="chip mono" title={addr}>{short(addr)}</span>
-        ) : (
-          <button onClick={onConnect} disabled={busy}>Connect Adena</button>
-        )}
+        <div className="row">
+          <span className="chip net" title="Gno.land Onyx testnet (onyx-1)">Onyx testnet</span>
+          {addr ? (
+            <span className="chip mono" title={addr}>{short(addr)}</span>
+          ) : (
+            <button onClick={onConnect} disabled={busy}>Connect Adena</button>
+          )}
+        </div>
       </header>
 
       {safeId ? (
@@ -67,6 +70,15 @@ export default function App() {
       ) : (
         <Home addr={addr} busy={busy} run={run} onConnect={onConnect} />
       )}
+
+      <footer className="foot small muted">
+        <span>Strongroom · built for the Gnome Tavern Hackathon</span>
+        <span className="row">
+          <a href={`${GNOWEB}/${REALM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">Realm on gnoweb</a>
+          <a href={`${GNOWEB}/${TAPROOM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">Taproom</a>
+          <a href="https://www.adena.app" target="_blank" rel="noreferrer">Get Adena</a>
+        </span>
+      </footer>
 
       {toast && <div className={`toast ${toast.err ? "err" : ""}`} role="status">{toast.text}</div>}
     </div>
