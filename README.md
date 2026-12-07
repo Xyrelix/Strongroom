@@ -1,3 +1,5 @@
+<p align="center"><img src="web/public/brand/strongroom-logo-horizontal.png" alt="Strongroom" width="420"></p>
+
 # Strongroom
 
 **Multisig treasuries for Gno.land.** A Strongroom safe is a shared vault with its own chain address. Its funds move only when *k of n* owners approve **and** a timelock has passed. Small, routine spends can use a rolling allowance instead of waiting. A safe can also hold the admin powers of *another realm*, so a project's settings change only by multisig vote.
