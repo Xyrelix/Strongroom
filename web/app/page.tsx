@@ -498,7 +498,7 @@ function ProposalRow({ p, safe, addr, isOwner, now, busy, act }: {
           {mine && <button className="ghost" disabled={busy} onClick={() => act("Approval revoked", "Revoke", [safe.id, p.id])}>Revoke</button>}
           {!p.rejects.includes(addr) && <button className="ghost" disabled={busy} onClick={() => act("Rejected", "Reject", [safe.id, p.id])}>Reject</button>}
           {p.kind !== "action" && <button disabled={busy || !ready} onClick={() => act("Executed", "Execute", [safe.id, p.id])}>Execute</button>}
-          {p.kind === "action" && ready && p.target.endsWith("/taproom") && (
+          {p.kind === "action" && ready && p.target === TAPROOM && (
             <button disabled={busy} onClick={() => act("Applied in the taproom", p.action === "set-price" ? "SetPrice" : "SetSpecial", [p.id], TAPROOM)}
               title="The taproom redeems this approval">
               Apply in taproom
@@ -519,6 +519,14 @@ function describe(p: Proposal): string {
     case "set-threshold": return `Require ${p.value} approvals`;
     case "set-delay": return `Set timelock to ${duration(p.value)}`;
     case "set-allowance": return p.amount ? `Allow ${gnot(p.amount)} per ${duration(p.value)} without timelock` : "Turn off the allowance";
-    case "action": return `${p.action}(${p.arg}) on ${p.target.split("/").slice(-1)[0]}`;
+    case "action": return `${p.action}(${p.arg}) on ${realmName(p.target)}`;
   }
+}
+
+// realmName shortens a realm path for display, skipping a version suffix:
+// gno.land/r/<ns>/taproom/v2 -> taproom
+function realmName(path: string): string {
+  const parts = path.split("/");
+  const last = parts.pop() ?? path;
+  return /^v\d+$/.test(last) && parts.length ? parts.pop()! : last;
 }
