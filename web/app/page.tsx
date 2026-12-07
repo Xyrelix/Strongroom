@@ -264,6 +264,8 @@ function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
   const [err, setErr] = useState("");
   const [skew, setSkew] = useState(0); // chain time minus local time
   const [tick, setTick] = useState(0);
+  const [governs, setGoverns] = useState(false);
+  useEffect(() => { getTaproom().then((t) => setGoverns(t.safeId === id)).catch(() => {}); }, [id]);
 
   const load = useCallback(() => {
     getSafe(id)
@@ -305,6 +307,9 @@ function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
           <div className="chips">
             <span className="chip brass">{safe.threshold} of {safe.owners.length} approvals</span>
             <span className="chip">timelock {duration(safe.delay)}</span>
+            {governs && (
+              <a className="chip brass" href={`${GNOWEB}/${TAPROOM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">governs Taproom ↗</a>
+            )}
             {safe.allowance > 0 && (
               <span className="chip">allowance {gnot(safe.remaining)} / {gnot(safe.allowance)} per {duration(safe.period)}</span>
             )}
@@ -500,7 +505,10 @@ function ProposalRow({ p, safe, addr, isOwner, now, busy, act }: {
           <span className="kind">#{p.id} · {p.kind.replace("-", " ")}</span>
           <div style={{ marginTop: 2 }}>{describe(p)}</div>
           {p.memo && <div className="muted small">“{p.memo}”</div>}
-          <div className="muted small">by <span className="mono">{short(p.proposer)}</span>{p.fast && " · paid from allowance"}</div>
+          <div className="muted small">
+            by <span className="mono">{short(p.proposer)}</span> · {p.status === "pending" ? `proposed ${ago(p.created, now)}` : `${p.status} ${ago(p.done, now)}`}
+            {p.fast && " · paid from allowance"}
+          </div>
         </div>
         <div style={{ textAlign: "right" }}>
           <div className="dots" aria-label={`${approved} of ${safe.threshold} approvals`}>
