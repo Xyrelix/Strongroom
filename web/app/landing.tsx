@@ -81,7 +81,7 @@ export default function Landing() {
         <div className="grid cols-4">
           {FEATURES.map((f, i) => (
             <div key={f.title} className="card feat reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-              <div className="icon">{f.icon}</div>
+              <div className="idx">{String(i + 1).padStart(2, "0")}</div>
               <h3>{f.title}</h3>
               <p>{f.body}</p>
             </div>
@@ -237,21 +237,17 @@ const FEATURES = [
   {
     title: "k-of-n approval",
     body: "Owners propose, approve, revoke and reject. Nothing moves until the threshold is met.",
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 19c.6-3 3-5 6-5s5.4 2 6 5M15 14.5c2.6.2 4.4 1.8 5 4.5" /></svg>,
   },
   {
     title: "Timelock veto window",
     body: "Approved proposals wait out a delay, so a stolen key can't drain the safe before others react.",
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></svg>,
   },
   {
     title: "Rolling allowance",
     body: "Small, approved payments within the daily or weekly allowance skip the wait.",
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>,
   },
   {
     title: "Realm governance",
     body: "Hand any realm's admin functions to a safe. Each approval works once, for one action.",
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z" /><path d="m9 12 2 2 4-4" /></svg>,
   },
 ];
