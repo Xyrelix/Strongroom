@@ -44,8 +44,13 @@ export async function connect(): Promise<string> {
   return acc.data.address as string;
 }
 
+// Onyx accepts 0.005 ugnot per unit of gas (verified on chain); the fee is
+// charged in full, so keep gasWanted close to real usage (~7M for a vote).
+const GAS_PRICE = 0.005;
+
 async function broadcast(messages: object[], gasWanted: number): Promise<string> {
-  const res = await wallet().DoContract({ messages, gasFee: 1_000_000, gasWanted, memo: "" });
+  const gasFee = Math.ceil(gasWanted * GAS_PRICE);
+  const res = await wallet().DoContract({ messages, gasFee, gasWanted, memo: "" });
   if (res.status !== "success") throw new Error(res.message || res.type || "Transaction failed");
   return res.data?.hash ?? "";
 }
@@ -55,7 +60,7 @@ async function broadcast(messages: object[], gasWanted: number): Promise<string>
 export const call = (caller: string, func: string, args: (string | number)[], pkg = REALM) =>
   broadcast(
     [{ type: "/vm.m_call", value: { caller, send: "", pkg_path: pkg, func, args: args.map(String) } }],
-    50_000_000,
+    30_000_000,
   );
 
 // deposit is a plain bank send to the safe's own address.
