@@ -65,7 +65,7 @@ export default function Landing() {
         {showcase && (
           <div className="frame reveal" style={{ textAlign: "left" }}>
             <div className="frame-inner">
-              <div className="frame-bar"><i /><i /><i /><span>{gnoweb(REALM)}:safe/{showcase.id}</span></div>
+              <div className="frame-bar"><span>{gnoweb(REALM)}:safe/{showcase.id}</span></div>
               <ShowcaseSafe s={showcase} governs={tap?.safeId === showcase.id} />
             </div>
           </div>
