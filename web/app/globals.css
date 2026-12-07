@@ -28,7 +28,7 @@ body {
 ::selection { background: rgba(226, 178, 90, 0.35); }
 a { color: var(--brass); text-decoration: none; }
 a:hover { color: var(--brass-2); }
-code, .mono { font-family: var(--font-mono), ui-monospace, Consolas, monospace; font-size: 12.5px; }
+code, .mono, .code { font-family: var(--font-mono), ui-monospace, Consolas, monospace; font-size: 12.5px; font-variant-ligatures: none; }
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-radius: 6px; }
 
@@ -40,7 +40,7 @@ header.top {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 16px 0; margin-bottom: 8px;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  background: linear-gradient(to bottom, rgba(8, 7, 10, .85), rgba(8, 7, 10, .55));
+  background: rgba(8, 7, 10, .92);
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 16px var(--font-display); letter-spacing: -.01em; color: var(--text); }
@@ -52,7 +52,7 @@ header.top {
 @media (max-width: 720px) { .nav .hide-sm { display: none; } }
 
 /* ---------- type ---------- */
-h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -.025em; }
+h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -.015em; }
 h1 { font-size: 34px; line-height: 1.1; margin: 0 0 8px; font-weight: 700; }
 h2 { font-size: 18px; margin: 0 0 14px; font-weight: 650; letter-spacing: -.01em; }
 .eyebrow { font: 600 12px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
@@ -164,7 +164,7 @@ button.danger { background: transparent; color: var(--red); border-color: rgba(2
 /* ---------- landing ---------- */
 .hero { position: relative; text-align: center; padding: 72px 0 40px; isolation: isolate; }
 .hero .display {
-  font-size: clamp(44px, 8vw, 92px); line-height: .98; font-weight: 800; letter-spacing: -.045em;
+  font-size: clamp(44px, 8vw, 92px); line-height: 1; font-weight: 800; letter-spacing: -.035em;
   margin: 22px auto 20px; max-width: 900px;
 }
 .hero .lede { margin: 0 auto 32px; text-align: center; }
@@ -190,7 +190,7 @@ button.danger { background: transparent; color: var(--red); border-color: rgba(2
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255, 244, 224, .02); margin: 24px 0 0; }
 .stat { padding: 26px 22px; text-align: center; }
 .stat + .stat { border-left: 1px solid var(--line); }
-.stat b { display: block; font: 800 clamp(30px, 4.6vw, 48px)/1 var(--font-display); letter-spacing: -.04em; margin-bottom: 6px; }
+.stat b { display: block; font: 800 clamp(30px, 4.6vw, 48px)/1 var(--font-display); letter-spacing: -.03em; margin-bottom: 6px; }
 .stat span { color: var(--muted); font-size: 13px; }
 @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } .stat + .stat { border-left: 0; border-top: 1px solid var(--line); } }
 
@@ -207,7 +207,7 @@ button.danger { background: transparent; color: var(--red); border-color: rgba(2
 
 .section { margin-top: 110px; }
 .section-head { text-align: center; margin-bottom: 36px; }
-.section-head h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 750; letter-spacing: -.035em; margin: 10px 0 10px; }
+.section-head h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 750; letter-spacing: -.025em; margin: 10px 0 10px; }
 .section-head p { color: var(--muted); max-width: 560px; margin: 0 auto; }
 .feat .icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--brass-2); background: rgba(226, 178, 90, .1); border: 1px solid rgba(226, 178, 90, .25); margin-bottom: 16px; }
 .feat h3 { font-size: 17px; margin: 0 0 6px; }
@@ -223,7 +223,7 @@ button.danger { background: transparent; color: var(--red); border-color: rgba(2
   text-align: center; padding: 64px 24px; border-radius: 24px; border: 1px solid rgba(226, 178, 90, .3);
   background: radial-gradient(600px 240px at 50% 0%, rgba(226, 178, 90, .18), transparent 70%), rgba(255, 244, 224, .02);
 }
-.cta h2 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.035em; margin: 0 0 12px; }
+.cta h2 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.025em; margin: 0 0 12px; }
 
 /* ---------- motion ---------- */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
