@@ -44,3 +44,20 @@ The web app ran locally (`npm run dev`) with the Adena extension on Onyx. Owner 
 | Execute after the countdown reached "ready" | Adena | balance 1.5 GNOT, proposal 1 `executed` |
 
 [Safe #2 on gnoweb](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom:safe/2)
+
+## Showcase safe and taproom v2 (2026-12-07)
+
+`taproom.Bind` works once, and `r/.../taproom` is bound to safe #1. To show realm governance on the showcase safe, the same `gno/r/taproom/taproom.gno` was deployed a second time at [`r/.../taproom/v2`](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/taproom/v2) (height 1689674, tx `c49ldufepx1QC3gZYt4WnMG1DsGc+SJkUb6MCvXxEm8=`) and bound to safe #3.
+
+Safe #3 "Gnome Guild Treasury": 2-of-3 (deployer, owner2, Adena test account), funded with 25 GNOT. [View on gnoweb](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom:safe/3)
+
+| # | Proposal | Result |
+|---|---|---|
+| 1 | Allowance 5 GNOT per day | executed |
+| 2 | `taproom/v2` action `set-special("Mushroom & thyme stew")` | redeemed by the taproom via `Consume` |
+| 3 | Timelock 0 → 1 hour | executed (set last, so setup steps did not each wait an hour) |
+| 4 | 2 GNOT "Brewer's invoice #12" | executed immediately, paid from the allowance |
+| 5 | 12 GNOT "Q1 builder grants" | approved 2/2, waiting out the 1-hour timelock |
+| 6 | 3 GNOT "New tankards for the hall" | 1/2, left open for the demo video |
+
+Gas note: Onyx accepted 0.005 ugnot per gas unit (`-gas-fee 100000ugnot -gas-wanted 20000000`). The fee is charged in full, so the web app now sets the fee from the gas limit (0.15 GNOT per call) instead of a flat 1 GNOT. `CreateSafe`, the heaviest call, simulates at about 11.5M gas.
