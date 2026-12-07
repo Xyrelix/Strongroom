@@ -155,7 +155,7 @@ export default function Landing() {
 export function SafeCard({ s, governs }: { s: Safe; governs?: boolean }) {
   const last = s.proposals[0];
   return (
-    <a className="card link reveal" href={`#/safe/${s.id}`}>
+    <a className="card link" href={`#/safe/${s.id}`}>
       <div className="spread">
         <span className="kind">Safe #{s.id}</span>
         {governs && <span className="chip brass">governs Taproom</span>}
