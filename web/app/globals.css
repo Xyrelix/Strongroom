@@ -40,7 +40,7 @@ header.top {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 16px 0; margin-bottom: 8px;
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  background: rgba(8, 7, 10, .98);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 16px var(--font-display); letter-spacing: -.01em; color: var(--text); }
