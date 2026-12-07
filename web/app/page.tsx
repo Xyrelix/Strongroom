@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { call, connect, deposit } from "../lib/adena";
 import Landing, { SafeCard, useChain } from "./landing";
+import { Mark } from "./logo";
 import {
   GNOWEB, REALM, TAPROOM, ago, duration, getSafe, getTaproom, gnot, isAddress, safesOf, short, toUgnot,
   type Proposal, type Safe,
@@ -61,7 +62,7 @@ export default function App() {
     <div className="wrap">
       <header className="top">
         <a className="brand" href="#/">
-          <VaultIcon /> Strongroom
+          <Mark size={26} ticks={false} /> Strongroom
         </a>
         <nav className="nav">
           <a className={`hide-sm ${route.page === "landing" ? "on" : ""}`} href="#/">Overview</a>
@@ -512,14 +513,4 @@ function describe(p: Proposal): string {
     case "set-allowance": return p.amount ? `Allow ${gnot(p.amount)} per ${duration(p.value)} without timelock` : "Turn off the allowance";
     case "action": return `${p.action}(${p.arg}) on ${p.target.split("/").slice(-1)[0]}`;
   }
-}
-
-function VaultIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <circle cx="12" cy="12" r="3.5" />
-      <path d="M12 8.5v-1M12 16.5v-1M15.5 12h1M7.5 12h1" />
-    </svg>
-  );
 }
