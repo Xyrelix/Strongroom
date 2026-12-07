@@ -110,7 +110,9 @@ function Home({ addr, busy, run, onConnect }: Ctx) {
         <b>timelock</b> passes. Small spends can use a rolling allowance, and any realm can hand its admin powers to a safe.
       </p>
 
-      <div className="grid cols-2">
+      <LiveOnOnyx />
+
+      <div className="grid cols-2" style={{ marginTop: 28 }}>
         <section className="card">
           <h2>Your safes</h2>
           {!addr ? (
@@ -175,8 +177,6 @@ function Home({ addr, busy, run, onConnect }: Ctx) {
         </section>
       </div>
 
-      <LiveOnOnyx />
-
       <section className="card" style={{ marginTop: 16 }}>
         <h2>How it works</h2>
         <ol className="how">
@@ -203,7 +203,7 @@ function LiveOnOnyx() {
   }, []);
 
   return (
-    <section style={{ marginTop: 28 }}>
+    <section>
       <div className="spread" style={{ marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>Live on Onyx</h2>
         <span className="muted small">read from the chain, no wallet needed</span>
