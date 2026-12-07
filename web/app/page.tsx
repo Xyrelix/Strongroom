@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { call, connect, deposit } from "../lib/adena";
 import Landing, { SafeCard, useChain } from "./landing";
 import { Mark } from "./logo";
+import { NotFoundView } from "./not-found";
 import {
   GNOWEB, REALM, TAPROOM, ago, duration, getSafe, getTaproom, gnot, isAddress, safesOf, short, toUgnot,
   type Proposal, type Safe,
@@ -13,12 +14,14 @@ type Toast = { text: string; err?: boolean } | null;
 
 // Routing via the hash keeps the site a static export:
 // #/ landing, #/app your safes, #/safe/3 one safe.
-type Route = { page: "landing" | "app" | "safe"; id: number };
+type Route = { page: "landing" | "app" | "safe" | "missing"; id: number };
 const readRoute = (): Route => {
   const h = typeof window !== "undefined" ? window.location.hash : "";
   const m = h.match(/^#\/safe\/(\d+)/);
   if (m) return { page: "safe", id: Number(m[1]) };
-  return { page: h.startsWith("#/app") ? "app" : "landing", id: 0 };
+  if (h === "#/app" || h.startsWith("#/app?")) return { page: "app", id: 0 };
+  // "#/" or a plain in-page anchor is the landing page; any other route is a dead end.
+  return { page: h === "" || h === "#/" || !h.startsWith("#/") ? "landing" : "missing", id: 0 };
 };
 
 export default function App() {
@@ -83,6 +86,8 @@ export default function App() {
         <SafeView id={route.id} addr={addr} busy={busy} run={run} onConnect={onConnect} />
       ) : route.page === "app" ? (
         <Home addr={addr} busy={busy} run={run} onConnect={onConnect} />
+      ) : route.page === "missing" ? (
+        <NotFoundView />
       ) : (
         <Landing />
       )}
@@ -229,6 +234,7 @@ type Tab = "send" | "owners" | "policy" | "govern";
 function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
   const [safe, setSafe] = useState<Safe | null>(null);
   const [err, setErr] = useState("");
+  const [missing, setMissing] = useState(false);
   const [skew, setSkew] = useState(0); // chain time minus local time
   const [tick, setTick] = useState(0);
   const [governs, setGoverns] = useState(false);
@@ -240,8 +246,9 @@ function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
         setSafe(s);
         setSkew(s.now - Math.floor(Date.now() / 1000));
         setErr("");
+        setMissing(false);
       })
-      .catch((e: Error) => setErr(e.message.includes("not found") ? `Safe #${id} does not exist.` : e.message));
+      .catch((e: Error) => (e.message.includes("not found") ? setMissing(true) : setErr(e.message)));
   }, [id]);
 
   useEffect(() => {
@@ -251,6 +258,7 @@ function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
     return () => { clearInterval(poll); clearInterval(clock); };
   }, [load]);
 
+  if (missing) return <NotFoundView title={`Safe #${id} doesn't exist.`} detail="No safe has been created with this number yet. Check the link, or browse the live safes in the app." />;
   if (err) return <div className="card empty">{err} <a href="#/app">Back</a></div>;
   if (!safe) return <div className="card empty">Loading safe #{id}…</div>;
 
