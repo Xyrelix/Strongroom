@@ -73,11 +73,12 @@ export const getSafe = async (id: number) => JSON.parse(await evalString(`SafeJS
 export const safesOf = async (addr: string) =>
   JSON.parse(await evalString(`SafesOf("${addr}")`)) as { id: number; name: string; balance: number }[];
 
-// listSafes reads every safe (newest first) so visitors can browse without a wallet.
-export async function listSafes(): Promise<Safe[]> {
+// listSafes reads every safe (newest first) so visitors can browse without a
+// wallet. limit caps proposals per safe; 0 means all.
+export async function listSafes(limit = 3): Promise<Safe[]> {
   const n = unnumber(await qeval("SafeCount()"));
   const ids = Array.from({ length: Math.min(n, 30) }, (_, i) => n - i);
-  return Promise.all(ids.map((id) => evalString(`SafeJSON(${id}, 3)`).then((j) => JSON.parse(j) as Safe)));
+  return Promise.all(ids.map((id) => evalString(`SafeJSON(${id}, ${limit})`).then((j) => JSON.parse(j) as Safe)));
 }
 
 export type Taproom = { price: number; special: string; safeId: number };
