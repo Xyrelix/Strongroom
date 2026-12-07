@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Mark } from "./logo";
 import { GNOWEB, REALM, TAPROOM, ago, duration, getTaproom, gnot, listSafes, short, type Safe, type Taproom } from "../lib/gno";
 
 const gnoweb = (pkg: string) => `${GNOWEB}/${pkg.replace("gno.land/", "")}`;
@@ -214,23 +215,21 @@ function scrollTo(id: string) {
   };
 }
 
+// Dial: the brand mark inside a slowly turning tick ring.
 function Dial() {
-  const ticks = Array.from({ length: 60 }, (_, i) => i);
+  const ticks = Array.from({ length: 72 }, (_, i) => i);
   return (
-    <svg className="dial" viewBox="0 0 120 120" aria-hidden>
-      <g className="ring" fill="none" stroke="currentColor">
-        <circle cx="60" cy="60" r="56" strokeWidth="1" opacity=".5" />
-        {ticks.map((i) => (
-          <line key={i} x1="60" y1="6" x2="60" y2={i % 5 ? 10 : 14} strokeWidth={i % 5 ? 0.8 : 1.6} transform={`rotate(${i * 6} 60 60)`} opacity={i % 5 ? 0.5 : 1} />
-        ))}
-      </g>
-      <g className="ring2" fill="none" stroke="currentColor">
-        <circle cx="60" cy="60" r="38" strokeWidth="1.4" strokeDasharray="3 5" opacity=".7" />
-      </g>
-      <circle cx="60" cy="60" r="24" fill="rgba(226,178,90,.08)" stroke="currentColor" strokeWidth="2" />
-      <path d="M60 44v8M60 68v8M44 60h8M68 60h8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="60" cy="60" r="5" fill="currentColor" />
-    </svg>
+    <div className="dial">
+      <svg className="ring" viewBox="0 0 160 160" aria-hidden>
+        <g fill="none" stroke="currentColor">
+          <circle cx="80" cy="80" r="77" strokeWidth=".8" opacity=".35" />
+          {ticks.map((i) => (
+            <line key={i} x1="80" y1="4" x2="80" y2={i % 6 ? 8 : 12} strokeWidth={i % 6 ? 0.7 : 1.4} transform={`rotate(${i * 5} 80 80)`} opacity={i % 6 ? 0.4 : 0.9} />
+          ))}
+        </g>
+      </svg>
+      <Mark size={104} className="core" />
+    </div>
   );
 }
 
