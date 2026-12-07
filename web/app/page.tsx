@@ -2,27 +2,35 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { call, connect, deposit } from "../lib/adena";
+import Landing, { SafeCard, useChain } from "./landing";
 import {
-  GNOWEB, REALM, TAPROOM, ago, duration, getSafe, getTaproom, gnot, isAddress, listSafes, safesOf, short, toUgnot,
-  type Proposal, type Safe, type Taproom,
+  GNOWEB, REALM, TAPROOM, ago, duration, getSafe, getTaproom, gnot, isAddress, safesOf, short, toUgnot,
+  type Proposal, type Safe,
 } from "../lib/gno";
 
 type Toast = { text: string; err?: boolean } | null;
 
-// Routing via the hash keeps the site a static export: #/safe/3
-const readRoute = () => {
-  const m = typeof window !== "undefined" ? window.location.hash.match(/^#\/safe\/(\d+)/) : null;
-  return m ? Number(m[1]) : 0;
+// Routing via the hash keeps the site a static export:
+// #/ landing, #/app your safes, #/safe/3 one safe.
+type Route = { page: "landing" | "app" | "safe"; id: number };
+const readRoute = (): Route => {
+  const h = typeof window !== "undefined" ? window.location.hash : "";
+  const m = h.match(/^#\/safe\/(\d+)/);
+  if (m) return { page: "safe", id: Number(m[1]) };
+  return { page: h.startsWith("#/app") ? "app" : "landing", id: 0 };
 };
 
 export default function App() {
   const [addr, setAddr] = useState("");
-  const [safeId, setSafeId] = useState(0);
+  const [route, setRoute] = useState<Route>({ page: "landing", id: 0 });
   const [toast, setToast] = useState<Toast>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const sync = () => setSafeId(readRoute());
+    const sync = () => {
+      setRoute(readRoute());
+      window.scrollTo({ top: 0 });
+    };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
@@ -55,6 +63,11 @@ export default function App() {
         <a className="brand" href="#/">
           <VaultIcon /> Strongroom
         </a>
+        <nav className="nav">
+          <a className={`hide-sm ${route.page === "landing" ? "on" : ""}`} href="#/">Overview</a>
+          <a className={route.page !== "landing" ? "on" : ""} href="#/app">App</a>
+          <a className="hide-sm" href={`${GNOWEB}/${REALM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">Realm ↗</a>
+        </nav>
         <div className="row">
           <span className="chip net" title="Gno.land Onyx testnet (onyx-1)">Onyx testnet</span>
           {addr ? (
@@ -65,10 +78,12 @@ export default function App() {
         </div>
       </header>
 
-      {safeId ? (
-        <SafeView id={safeId} addr={addr} busy={busy} run={run} onConnect={onConnect} />
-      ) : (
+      {route.page === "safe" ? (
+        <SafeView id={route.id} addr={addr} busy={busy} run={run} onConnect={onConnect} />
+      ) : route.page === "app" ? (
         <Home addr={addr} busy={busy} run={run} onConnect={onConnect} />
+      ) : (
+        <Landing />
       )}
 
       <footer className="foot small muted">
@@ -116,15 +131,13 @@ function Home({ addr, busy, run, onConnect }: Ctx) {
 
   return (
     <>
-      <h1>Treasuries that no single key controls.</h1>
-      <p className="lede">
-        A Strongroom safe has its own Gno.land address. Funds leave only when <b>k of n owners</b> approve and the{" "}
-        <b>timelock</b> passes. Small spends can use a rolling allowance, and any realm can hand its admin powers to a safe.
-      </p>
+      <div style={{ padding: "36px 0 26px" }}>
+        <div className="eyebrow">Your vault</div>
+        <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Safes</h1>
+        <p className="muted" style={{ margin: 0 }}>Create a safe, or open one you own. Every action is signed in Adena.</p>
+      </div>
 
-      <LiveOnOnyx />
-
-      <div className="grid cols-2" style={{ marginTop: 28 }}>
+      <div className="grid cols-2">
         <section className="card">
           <h2>Your safes</h2>
           {!addr ? (
@@ -189,69 +202,22 @@ function Home({ addr, busy, run, onConnect }: Ctx) {
         </section>
       </div>
 
-      <section className="card" style={{ marginTop: 16 }}>
-        <h2>How it works</h2>
-        <ol className="how">
-          <li><b>Deposit</b>: send GNOT to the safe&apos;s address from any wallet. It is a normal chain address.</li>
-          <li><b>Propose</b>: an owner proposes a transfer, an owner change, a policy change or a realm action. Proposing counts as approving.</li>
-          <li><b>Approve</b>: once enough owners approve, the timelock starts. Owners can revoke or reject until it executes.</li>
-          <li><b>Execute</b>: after the timelock, any owner executes. Transfers within the allowance skip the wait.</li>
-          <li><b>Govern realms</b>: a realm calls <code>strongroom.Consume</code> to redeem an approved action. See the{" "}
-            <a href={`${GNOWEB}/${TAPROOM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">taproom demo</a>.</li>
-        </ol>
-      </section>
+      <AllSafes />
     </>
   );
 }
 
-// LiveOnOnyx lets visitors browse real safes and the governed taproom
-// without a wallet: everything here is read straight from the chain.
-function LiveOnOnyx() {
-  const [safes, setSafes] = useState<Safe[] | null>(null);
-  const [tap, setTap] = useState<Taproom | null>(null);
-  useEffect(() => {
-    listSafes().then(setSafes).catch(() => setSafes([]));
-    getTaproom().then(setTap).catch(() => setTap(null));
-  }, []);
-
+function AllSafes() {
+  const { safes, tap } = useChain();
   return (
-    <section>
-      <div className="spread" style={{ marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>Live on Onyx</h2>
-        <span className="muted small">read from the chain, no wallet needed</span>
+    <section style={{ marginTop: 40 }}>
+      <div className="spread" style={{ marginBottom: 14 }}>
+        <h2 style={{ margin: 0 }}>All safes on Onyx</h2>
+        <span className="faint small">read from the chain</span>
       </div>
       <div className="grid cols-3">
-        {tap && (
-          <a className="card link feature" href={`${GNOWEB}/${TAPROOM.replace("gno.land/", "")}`} target="_blank" rel="noreferrer">
-            <div className="kind">Governed realm</div>
-            <b style={{ fontSize: 17 }}>The Taproom</b>
-            <div className="muted small" style={{ margin: "6px 0 10px" }}>
-              Its prices change only when safe #{tap.safeId} approves. No single key can edit it.
-            </div>
-            <div className="row small">
-              <span className="chip">Ale {tap.price} GNOT</span>
-              <span className="chip">{tap.special}</span>
-            </div>
-          </a>
-        )}
         {safes === null && <div className="card empty">Loading safes…</div>}
-        {safes?.map((s) => {
-          const last = s.proposals[0];
-          return (
-            <a key={s.id} className="card link" href={`#/safe/${s.id}`}>
-              <div className="spread">
-                <span className="muted small">Safe #{s.id}</span>
-                {tap?.safeId === s.id && <span className="chip brass">governs Taproom</span>}
-              </div>
-              <b style={{ fontSize: 17 }}>{s.name}</b>
-              <div className="num" style={{ fontSize: 22, fontWeight: 700, margin: "4px 0" }}>{gnot(s.balance)}</div>
-              <div className="muted small">
-                {s.threshold} of {s.owners.length} · timelock {duration(s.delay)}
-                {last && ` · last activity ${ago(last.done || last.created, s.now)}`}
-              </div>
-            </a>
-          );
-        })}
+        {safes?.map((s) => <SafeCard key={s.id} s={s} governs={tap?.safeId === s.id} />)}
       </div>
     </section>
   );
@@ -284,7 +250,7 @@ function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
     return () => { clearInterval(poll); clearInterval(clock); };
   }, [load]);
 
-  if (err) return <div className="card empty">{err} <a href="#/">Back</a></div>;
+  if (err) return <div className="card empty">{err} <a href="#/app">Back</a></div>;
   if (!safe) return <div className="card empty">Loading safe #{id}…</div>;
 
   void tick; // re-render every second for countdowns
@@ -298,7 +264,7 @@ function SafeView({ id, addr, busy, run, onConnect }: Ctx & { id: number }) {
 
   return (
     <>
-      <a href="#/" className="small">← All safes</a>
+      <a href="#/app" className="small">← All safes</a>
       <div className="grid cols-2" style={{ marginTop: 12 }}>
         <section className="card">
           <div className="muted small">Safe #{safe.id}</div>
