@@ -113,9 +113,8 @@ The script ships only non-test files and sets `-max-deposit` high enough for the
 
 ### Notes from building on Gno v1.8
 
-- Indexing a slice with a named integer type (`names[k]` where `type Kind int`) crashed the VM during preprocessing. We index with `int(k)`.
 - `testing.SetRealm` applies to the calling frame only, so it can't be wrapped in a helper. `testing.SkipHeights` also resets it, so our tests set the caller again before every call.
-- `gno` on native Windows needed two small path fixes in the toolchain to resolve packages and report type errors.
+- `gno` on native Windows needed two small path fixes in the toolchain. Without them, packages from the module cache fail to resolve, and every type error is reported as a nil-pointer panic. Reported upstream in [gnolang/gno#6605](https://github.com/gnolang/gno/issues/6605).
 
 ## License
 

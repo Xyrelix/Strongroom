@@ -55,7 +55,6 @@ const (
 
 var statusNames = []string{"pending", "executed", "rejected", "cancelled"}
 
-// int(): the gno VM (v1.8.1) crashes when a slice is indexed by a named int type.
 func (s Status) String() string { return statusNames[int(s)] }
 
 var (
