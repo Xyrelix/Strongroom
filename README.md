@@ -4,7 +4,7 @@
 
 **Multisig treasuries for Gno.land.** A Strongroom safe is a shared vault with its own chain address. Its funds move only when *k of n* owners approve **and** a timelock has passed. Small, routine spends can use a rolling allowance instead of waiting. A safe can also hold the admin powers of *another realm*, so a project's settings change only by multisig vote.
 
-Built for the Gnome Tavern Hackathon (Gno.land, DoraHacks). **App:** https://strongroom-three.vercel.app · **Live on the Onyx testnet:** [strongroom](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom) · [taproom demo](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/taproom)
+Built for the Gnome Tavern Hackathon (Gno.land, DoraHacks). **App:** https://strongroom-three.vercel.app · **Live on the Onyx testnet:** [strongroom](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/strongroom) · [taproom demo](https://onyx.testnets.gno.land/r/g1df4te7ttam09dr4f22jwd6zug299j0l8dfuaew/taproom/v2)
 
 ## Why
 
@@ -45,7 +45,7 @@ func SetFee(cur realm, proposalID uint64) {
 }
 ```
 
-The caller is checked with `cur.Previous().PkgPath()`, so another realm (or a user) can't spend an authorization meant for yours. [`r/taproom`](gno/r/taproom/taproom.gno) is a complete working example. Its ale price and daily special change only through a 2-of-2 safe.
+The caller is checked with `cur.Previous().PkgPath()`, so another realm (or a user) can't spend an authorization meant for yours. [`r/taproom`](gno/r/taproom/taproom.gno) is a complete working example. Its ale price and daily special change only through a vote of the 2-of-3 showcase safe (#3 on Onyx).
 
 ## Architecture
 
